@@ -30,32 +30,29 @@ Integracja do zarządzania komendami IR/RF BroadLink bezpośrednio z poziomu Hom
 │       ├── manifest.json
 │       ├── store.py
 │       ├── strings.json
+│       ├── www/
+│       │   └── broadlink-manager-card.js
 │       └── brand/
 │           ├── icon.png
 │           └── logo.png
-└── www/
-    └── community/
-        └── broadlink-manager-card/
-            └── broadlink-manager-card.js
 ```
 
-### 2. Dodaj zasób Lovelace
-
-Przez UI: **Ustawienia → Pulpity nawigacyjne → ⋮ → Zasoby → Dodaj zasób**
-
-```
-URL:  /hacsfiles/broadlink-manager-card/broadlink-manager-card.js
-Typ:  Moduł JavaScript
-```
-
-> **Uwaga:** Ścieżka `/hacsfiles/` działa gdy plik jest w `www/community/`.
-> Jeśli umieścisz plik bezpośrednio w `www/`, użyj `/local/broadlink-manager-card.js`.
-
-### 3. Dodaj integrację
+### 2. Dodaj integrację
 
 **Ustawienia → Urządzenia i usługi → Dodaj integrację → BroadLink Manager**
 
 Podaj ścieżkę do katalogu `.storage` (domyślnie `/config/.storage`).
+
+### 3. Dodaj zasób Lovelace (tylko raz)
+
+Po skonfigurowaniu integracji przejdź do **Ustawienia → Pulpity nawigacyjne → ⋮ → Zasoby → Dodaj zasób**:
+
+```
+URL:  /broadlink_manager/broadlink-manager-card.js
+Typ:  Moduł JavaScript
+```
+
+Integracja serwuje plik JS bezpośrednio z własnego katalogu przez Home Assistant. Po jednorazowym dodaniu zasobu aktualizacje integracji automatycznie dostarczają nową wersję karty — nie trzeba kopiować pliku ani zmieniać URL.
 
 ### 4. Dodaj kartę do dashboardu
 
@@ -69,7 +66,9 @@ type: custom:broadlink-manager-card
 
 ## Karta Lovelace
 
-Karta oferuje pełny panel zarządzania komendami. Zamiast surowych adresów MAC wyświetlane są przyjazne nazwy pilotów pobrane automatycznie z encji `remote.*` (np. "BroadLink Remote 1"). Adres MAC widoczny jest jako podtytuł.
+Karta oferuje responsywny panel z półprzezroczystymi powierzchniami, stonowanymi gradientami i układem dostosowanym do ekranów dotykowych. Przyjazne nazwy pilotów są pobierane z encji `remote.*` (np. "BroadLink Remote 1"), a adres MAC pozostaje widoczny jako podtytuł.
+
+Pole wyszukiwania filtruje piloty, urządzenia i komendy. Lista może być dodatkowo ograniczona do pilotów z komendami albo bez urządzeń. Podczas wyszukiwania pasujące sekcje rozwijają się automatycznie.
 
 ### Dostępne akcje
 
@@ -84,17 +83,15 @@ Karta oferuje pełny panel zarządzania komendami. Zamiast surowych adresów MAC
 1. Kliknij **＋ urządzenie** lub **＋** przy urządzeniu
 2. Wybierz pilota BroadLink z listy (`remote.*`)
 3. Wpisz nazwę urządzenia (przy nowym) i nazwę komendy
-4. Kliknij **📡 UCZE**
-5. Naciśnij przycisk na fizycznym pilocie IR
-6. Po zapisaniu pole komendy się czyści — możesz od razu uczyć kolejną
+4. Karta sprawdzi wymagane pola, dozwolone znaki i czy nazwa już istnieje
+5. Kliknij **📡 UCZĘ** i naciśnij przycisk na fizycznym pilocie
+6. Karta pokaże status uczenia; po sukcesie odświeży listę i wyczyści pole komendy, aby można było od razu uczyć następną
 
-### Aktualizacja pliku JS
+Po pojawieniu się nowych danych integracja odświeża encje `button` bez zmiany ich istniejących identyfikatorów. Nie trzeba ponownie mapować encji ani zmieniać konfiguracji karty.
 
-Plik karty nie aktualizuje się automatycznie z repozytorium. Po każdej aktualizacji należy ręcznie nadpisać plik w:
-```
-/config/www/community/broadlink-manager-card/broadlink-manager-card.js
-```
-i wykonać twardy odśwież przeglądarki (Ctrl+Shift+R).
+### Aktualizacja karty
+
+Plik JS jest częścią integracji. Po aktualizacji integracji Home Assistant serwuje nową wersję pod tym samym URL. Jeśli przeglądarka nadal pokazuje starą wersję, wykonaj twarde odświeżenie (Ctrl+Shift+R).
 
 ---
 
@@ -114,7 +111,7 @@ BroadLink Remote 1                    ← przyjazna nazwa pilota
 
 Naciśnięcie przycisku wysyła komendę przez serwis `remote.send_command`.
 
-Po zmianie nazwy urządzenia lub komendy rejestr HA jest automatycznie aktualizowany — stare encje są usuwane i tworzone na nowo pod nową nazwą.
+Po zmianie nazwy urządzenia lub komendy rejestr HA jest aktualizowany zgodnie z nową nazwą. Zwykła aktualizacja integracji nie zmienia `unique_id` ani identyfikatorów istniejących urządzeń.
 
 ---
 
@@ -200,6 +197,16 @@ Pliki `*_flags` są pomijane — integracja czyta wyłącznie pliki `*_codes`.
 
 ## Znane ograniczenia
 
-- Karta Lovelace wymaga ręcznej aktualizacji pliku JS po każdej nowej wersji
+- Zasób karty trzeba dodać do Lovelace jeden raz; aktualizacje samej integracji dostarczają później aktualny plik JS
 - Nazwy urządzeń i komend mogą zawierać tylko litery, cyfry, spacje, myślniki i podkreślenia
 - Po zmianie nazwy urządzenia integracja wykonuje automatyczny reload — przez chwilę encje mogą być niedostępne
+
+## Testy deweloperskie
+
+Testy lokalne można uruchomić bez Home Assistant:
+
+```sh
+python -m unittest discover -s tests -v
+node --check custom_components/broadlink_manager/www/broadlink-manager-card.js
+node --test tests/card.test.js
+```
