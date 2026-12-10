@@ -37,9 +37,15 @@ Integracja do zarządzania komendami IR/RF BroadLink bezpośrednio z poziomu Hom
 │           └── logo.png
 ```
 
-### 2. Dodaj zasób Lovelace (tylko raz)
+### 2. Dodaj integrację
 
-Przez UI: **Ustawienia → Pulpity nawigacyjne → ⋮ → Zasoby → Dodaj zasób**
+**Ustawienia → Urządzenia i usługi → Dodaj integrację → BroadLink Manager**
+
+Podaj ścieżkę do katalogu `.storage` (domyślnie `/config/.storage`).
+
+### 3. Dodaj zasób Lovelace (tylko raz)
+
+Po skonfigurowaniu integracji przejdź do **Ustawienia → Pulpity nawigacyjne → ⋮ → Zasoby → Dodaj zasób**:
 
 ```
 URL:  /broadlink_manager/broadlink-manager-card.js
@@ -47,12 +53,6 @@ Typ:  Moduł JavaScript
 ```
 
 Integracja serwuje plik JS bezpośrednio z własnego katalogu przez Home Assistant. Po jednorazowym dodaniu zasobu aktualizacje integracji automatycznie dostarczają nową wersję karty — nie trzeba kopiować pliku ani zmieniać URL.
-
-### 3. Dodaj integrację
-
-**Ustawienia → Urządzenia i usługi → Dodaj integrację → BroadLink Manager**
-
-Podaj ścieżkę do katalogu `.storage` (domyślnie `/config/.storage`).
 
 ### 4. Dodaj kartę do dashboardu
 
