@@ -9,17 +9,17 @@ Hierarchia urządzeń:
 from __future__ import annotations
 
 import logging
-from typing import Any
-
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN, CONF_CONFIG_PATH, DEFAULT_CONFIG_PATH
 from . import store
+from .identity import command_unique_id, device_identifier
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,7 +54,7 @@ async def async_setup_entry(
 
         for device in remote["devices"]:
             device_name = device["name"]
-            device_id = f"{mac_plain}_{_slugify(device_name)}"
+            device_id = device_identifier(mac_plain, device_name)
 
             # Urządzenie podrzędne — logiczne urządzenie (TV, Klimatyzacja, ...)
             dev_reg.async_get_or_create(
@@ -87,11 +87,6 @@ async def async_setup_entry(
     )
 
 
-def _slugify(text: str) -> str:
-    """Zamień nazwę na bezpieczny identyfikator."""
-    return text.lower().replace(" ", "_").replace("-", "_")
-
-
 class BroadlinkCommandButton(ButtonEntity):
     """Encja reprezentująca jedną nauczoną komendę IR/RF."""
 
@@ -117,7 +112,7 @@ class BroadlinkCommandButton(ButtonEntity):
         self._config_path = config_path
 
         # Unikalny ID encji
-        self._attr_unique_id = f"{DOMAIN}_{device_id}_{_slugify(command)}"
+        self._attr_unique_id = command_unique_id(mac_plain, device_name, command)
         # Nazwa wyświetlana (w kontekście urządzenia)
         self._attr_name = command
 
@@ -177,7 +172,9 @@ class BroadlinkCommandButton(ButtonEntity):
                 "upewnij się że integracja BroadLink jest skonfigurowana",
                 self._mac,
             )
-            return
+            raise HomeAssistantError(
+                f"Nie znaleziono encji remote.* dla pilota {self._mac}"
+            )
 
         try:
             # remote.send_command przyjmuje device (nazwa urządzenia z BroadLink)
@@ -192,11 +189,13 @@ class BroadlinkCommandButton(ButtonEntity):
                 },
                 blocking=True,
             )
-        except Exception as err:
-            _LOGGER.error(
+        except HomeAssistantError:
+            _LOGGER.exception(
                 "Błąd wysyłania komendy '%s/%s': %s",
-                self._device_name, self._command, err,
+                self._device_name,
+                self._command,
             )
+            raise
 
     def _find_remote_entity(self) -> str | None:
         """Znajdź entity_id encji remote.* pasującej do MAC adresu pilota."""
