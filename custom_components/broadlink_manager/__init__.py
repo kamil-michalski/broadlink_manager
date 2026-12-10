@@ -1,8 +1,10 @@
 """BroadLink Manager integration."""
 import logging
+from pathlib import Path
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -25,6 +27,16 @@ from .identity import command_unique_id, device_identifier
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = ["button"]
+CARD_URL = f"/{DOMAIN}/broadlink-manager-card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Serve the bundled Lovelace card from the integration package."""
+    card_path = Path(__file__).parent / "www" / "broadlink-manager-card.js"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(card_path), cache_headers=False)]
+    )
+    return True
 
 
 def _devices_signature(remotes: list[dict]) -> tuple:

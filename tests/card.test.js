@@ -7,9 +7,9 @@ const vm = require('node:vm');
 const cardPath = path.join(
   __dirname,
   '..',
+  'custom_components',
+  'broadlink_manager',
   'www',
-  'community',
-  'broadlink-manager-card',
   'broadlink-manager-card.js',
 );
 const source = fs.readFileSync(cardPath, 'utf8');

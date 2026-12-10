@@ -30,26 +30,23 @@ Integracja do zarządzania komendami IR/RF BroadLink bezpośrednio z poziomu Hom
 │       ├── manifest.json
 │       ├── store.py
 │       ├── strings.json
+│       ├── www/
+│       │   └── broadlink-manager-card.js
 │       └── brand/
 │           ├── icon.png
 │           └── logo.png
-└── www/
-    └── community/
-        └── broadlink-manager-card/
-            └── broadlink-manager-card.js
 ```
 
-### 2. Dodaj zasób Lovelace
+### 2. Dodaj zasób Lovelace (tylko raz)
 
 Przez UI: **Ustawienia → Pulpity nawigacyjne → ⋮ → Zasoby → Dodaj zasób**
 
 ```
-URL:  /hacsfiles/broadlink-manager-card/broadlink-manager-card.js
+URL:  /broadlink_manager/broadlink-manager-card.js
 Typ:  Moduł JavaScript
 ```
 
-> **Uwaga:** Ścieżka `/hacsfiles/` działa gdy plik jest w `www/community/`.
-> Jeśli umieścisz plik bezpośrednio w `www/`, użyj `/local/broadlink-manager-card.js`.
+Integracja serwuje plik JS bezpośrednio z własnego katalogu przez Home Assistant. Po jednorazowym dodaniu zasobu aktualizacje integracji automatycznie dostarczają nową wersję karty — nie trzeba kopiować pliku ani zmieniać URL.
 
 ### 3. Dodaj integrację
 
@@ -92,13 +89,9 @@ Pole wyszukiwania filtruje piloty, urządzenia i komendy. Lista może być dodat
 
 Po pojawieniu się nowych danych integracja odświeża encje `button` bez zmiany ich istniejących identyfikatorów. Nie trzeba ponownie mapować encji ani zmieniać konfiguracji karty.
 
-### Aktualizacja pliku JS
+### Aktualizacja karty
 
-Plik karty nie aktualizuje się automatycznie z repozytorium. Po każdej aktualizacji należy ręcznie nadpisać plik w:
-```
-/config/www/community/broadlink-manager-card/broadlink-manager-card.js
-```
-i wykonać twardy odśwież przeglądarki (Ctrl+Shift+R).
+Plik JS jest częścią integracji. Po aktualizacji integracji Home Assistant serwuje nową wersję pod tym samym URL. Jeśli przeglądarka nadal pokazuje starą wersję, wykonaj twarde odświeżenie (Ctrl+Shift+R).
 
 ---
 
@@ -204,7 +197,7 @@ Pliki `*_flags` są pomijane — integracja czyta wyłącznie pliki `*_codes`.
 
 ## Znane ograniczenia
 
-- Karta Lovelace wymaga ręcznej aktualizacji pliku JS po każdej nowej wersji
+- Zasób karty trzeba dodać do Lovelace jeden raz; aktualizacje samej integracji dostarczają później aktualny plik JS
 - Nazwy urządzeń i komend mogą zawierać tylko litery, cyfry, spacje, myślniki i podkreślenia
 - Po zmianie nazwy urządzenia integracja wykonuje automatyczny reload — przez chwilę encje mogą być niedostępne
 
@@ -214,6 +207,6 @@ Testy lokalne można uruchomić bez Home Assistant:
 
 ```sh
 python -m unittest discover -s tests -v
-node --check www/community/broadlink-manager-card/broadlink-manager-card.js
+node --check custom_components/broadlink_manager/www/broadlink-manager-card.js
 node --test tests/card.test.js
 ```

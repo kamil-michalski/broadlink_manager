@@ -1,5 +1,5 @@
 /**
- * BroadLink Manager Card v2.2
+ * BroadLink Manager Card v2.3
  * Lovelace custom card — zarządzanie i uczenie komend IR/RF
  * Build: 2026-03-16
  */
@@ -892,8 +892,8 @@ window.customCards.push({
   type: 'broadlink-manager-card',
   name: 'BroadLink Manager',
   description: 'Zarządzaj i ucz komend IR/RF BroadLink',
-  version: '2.2.0',
+  version: '2.3.0',
 });
 
 // Wymuszenie odświeżenia cache przez wersję w konsoli
-console.info('%c BroadLink Manager Card v2.2.0 ', 'background:#7d9bb8;color:#20242d;font-weight:bold;border-radius:8px;padding:3px 8px');
+console.info('%c BroadLink Manager Card v2.3.0 ', 'background:#7d9bb8;color:#20242d;font-weight:bold;border-radius:8px;padding:3px 8px');
